@@ -3,7 +3,7 @@ const HASH="9127529f972a9351ebc9d873c150c6644a9baf588f79ec99515b80f9d36be33a";
 let activeField=null;
 const originalParents={};
 
-async function checkPassword(){const pwd=$("pwd").value;const message=$("msg");if(!pwd){message.textContent="Please enter the password.";return}try{const buffer=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pwd));const hash=Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,"0")).join("");if(hash===HASH){sessionStorage.setItem("rajkaj_auth","yes");$("passwordOverlay").style.display="none";message.textContent=""}else{message.textContent="Incorrect password";$("pwd").select()}}catch(e){message.textContent="Unable to verify password."}}
+async function checkPassword(){const pwd=$("pwd").value;const message=$("msg");if(!pwd){message.textContent="Please enter the password.";return}try{const buffer=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pwd));const hash=Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,"0")).join("");if(hash===HASH){localStorage.setItem("rajkaj_auth","yes");$("passwordOverlay").style.display="none";message.textContent=""}else{message.textContent="Incorrect password";$("pwd").select()}}catch(e){message.textContent="Unable to verify password."}}
 function updateCount(){const n=$("legacy_text").value.length+$("unicode_text").value.length;$("lblcount1").textContent="Total Characters: "+n}
 function flash(s){$("status").textContent=s;setTimeout(()=>$("status").textContent="",1800)}
 function editorCount(){const text=$("fullEditor").value;const words=text.trim()?text.trim().split(/\s+/).length:0;$("editorCount").textContent=`Words: ${words} | Characters: ${text.length}`}
@@ -27,7 +27,7 @@ function enableTabAsSpaces(textarea){
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
- if(sessionStorage.getItem("rajkaj_auth")==="yes")$("passwordOverlay").style.display="none";
+ if(localStorage.getItem("rajkaj_auth")==="yes")$("passwordOverlay").style.display="none";
  $("passwordOpen").addEventListener("click",checkPassword);$("pwd").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkPassword()}});
  $("toUnicode").addEventListener("click",()=>{convert_to_unicode();updateCount();flash("Converted to Unicode")});
  $("toLegacy").addEventListener("click",()=>{Convert_to_Kritidev_010();updateCount();flash("Converted to DevLys 010")});
