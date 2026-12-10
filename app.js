@@ -19,21 +19,27 @@ async function pasteIntoTextarea(textarea){
  try{
   const text=await navigator.clipboard.readText();
   if(!text){flash("Clipboard is empty");return;}
-  const start=textarea.selectionStart??textarea.value.length;
-  const end=textarea.selectionEnd??textarea.value.length;
-  textarea.setRangeText(text,start,end,"end");
+  textarea.setRangeText(text,textarea.selectionStart??textarea.value.length,textarea.selectionEnd??textarea.value.length,"end");
   textarea.dispatchEvent(new Event("input",{bubbles:true}));
-  textarea.focus();
-  updateCount();
-  if(textarea.id==="fullEditor")editorCount();
-  flash("Pasted");
+  textarea.focus();updateCount();if(textarea.id==="fullEditor")editorCount();flash("Pasted");
  }catch(error){flash("Allow clipboard access, then try Paste again");textarea.focus();}
 }
-function addPasteButtons(){
- const add=(textarea)=>{if(!textarea||document.querySelector(`[data-paste="${textarea.id}"]`))return;const b=document.createElement("button");b.type="button";b.className="expand-btn paste-btn";b.textContent="Paste";b.dataset.paste=textarea.id;b.addEventListener("click",()=>pasteIntoTextarea(textarea));const row=textarea.closest(".card")?.querySelector(".label-row");if(row)row.appendChild(b)};
- add($("legacy_text"));add($("unicode_text"));
- const editor=$("fullEditor"),actions=document.querySelector(".editor-actions");
- if(editor&&actions&&!document.querySelector('[data-paste="fullEditor"]')){const b=document.createElement("button");b.type="button";b.className="quiet";b.textContent="Paste";b.dataset.paste="fullEditor";b.addEventListener("click",()=>pasteIntoTextarea(editor));actions.insertBefore(b,actions.firstChild);actions.style.gridTemplateColumns="repeat(4,1fr)";}
+function clearTextarea(textarea){if(!textarea)return;if(confirm("Clear this editor?")){textarea.value="";textarea.dispatchEvent(new Event("input",{bubbles:true}));updateCount();if(textarea.id==="fullEditor")editorCount();flash("Cleared");}}
+function makeButton(text,className,handler){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=className;b.addEventListener("click",handler);return b;}
+function arrangeMainButtons(textarea,convertButton){
+ const row=convertButton?.closest(".row");if(!row)return;
+ const copy=row.querySelector(`[data-copy="${textarea.id}"]`);if(!copy)return;
+ const paste=makeButton("Paste","quiet",()=>pasteIntoTextarea(textarea));
+ const clear=makeButton("Clear","quiet danger",()=>clearTextarea(textarea));
+ row.replaceChildren(copy,paste,convertButton,clear);
+ row.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";
+}
+function arrangeEditorButtons(){
+ const editor=$("fullEditor"),actions=document.querySelector(".editor-actions");if(!editor||!actions)return;
+ const copy=$("editorCopy"),convert=$("editorConvert"),clear=$("editorClear");
+ const paste=makeButton("Paste","quiet",()=>pasteIntoTextarea(editor));
+ actions.replaceChildren(copy,paste,convert,clear);
+ actions.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";
 }
 function enableTabAsSpaces(textarea){if(!textarea)return;textarea.addEventListener("keydown",function(event){if(event.key!=="Tab")return;event.preventDefault();this.setRangeText("    ",this.selectionStart,this.selectionEnd,"end");this.dispatchEvent(new Event("input",{bubbles:true}));});}
 
@@ -52,7 +58,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  enableTabAsSpaces($("legacy_text"));
  enableTabAsSpaces($("unicode_text"));
  enableTabAsSpaces($("fullEditor"));
- addPasteButtons();
+ arrangeMainButtons($("legacy_text"),$("toUnicode"));
+ arrangeMainButtons($("unicode_text"),$("toLegacy"));
+ arrangeEditorButtons();
  if(window.visualViewport){visualViewport.addEventListener("resize",setAppHeight);visualViewport.addEventListener("scroll",setAppHeight)}window.addEventListener("resize",setAppHeight);setAppHeight();updateCount();
 });
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js"))}
