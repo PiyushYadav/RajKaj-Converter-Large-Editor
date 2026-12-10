@@ -64,3 +64,23 @@
         font-size: 12px !important;
     }
 }
+
+.editor-controls {
+    padding-top: 6px !important;
+    padding-right: 10px !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+    padding-left: 10px !important;
+    gap: 4px !important;
+}
+
+.editor-count {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    line-height: 1.1;
+    font-size: 12px !important;
+}
+
+.editor-controls > :last-child {
+    margin-bottom: 0 !important;
+}
