@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <title>RajKaj Offline Font Converter</title>
   <link rel="stylesheet" href="app.css">
+  <script>try{const t=localStorage.getItem("rajkaj-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 </head>
 <body>
 <div id="passwordOverlay" class="password-overlay">
@@ -22,7 +23,10 @@
   </div>
 </div>
 
-<header><div class="eyebrow">OFFLINE TOOL</div><h1>RajKaj Font Converter</h1><p>DevLys 010 ↔ Unicode / Mangal</p></header>
+<header>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false"><span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Dark</span></button>
+  <div class="eyebrow">OFFLINE TOOL</div><h1>RajKaj Font Converter</h1><p>DevLys 010 ↔ Unicode / Mangal</p>
+</header>
 <main>
   <section class="card">
     <div class="label-row"><label for="legacy_text">DevLys 010 text</label><button type="button" class="expand-btn" data-expand="legacy_text">Expand</button></div>

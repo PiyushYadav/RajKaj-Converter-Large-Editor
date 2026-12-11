@@ -43,7 +43,20 @@ function arrangeEditorButtons(){
 }
 function enableTabAsSpaces(textarea){if(!textarea)return;textarea.addEventListener("keydown",function(event){if(event.key!=="Tab")return;event.preventDefault();this.setRangeText("    ",this.selectionStart,this.selectionEnd,"end");this.dispatchEvent(new Event("input",{bubbles:true}));});}
 
+function applyTheme(theme,save=true){
+ const dark=theme==="dark";
+ document.documentElement.dataset.theme=dark?"dark":"light";
+ const button=$("themeToggle"),label=$("themeLabel"),icon=$("themeIcon");
+ if(button){button.setAttribute("aria-pressed",String(dark));button.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme")}
+ if(label)label.textContent=dark?"Light":"Dark";
+ if(icon)icon.textContent=dark?"☀":"☾";
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#081521":"#174a7e";
+ if(save)try{localStorage.setItem("rajkaj-theme",dark?"dark":"light")}catch(error){}
+}
+function toggleTheme(){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark")}
 document.addEventListener("DOMContentLoaded",()=>{
+ applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light",false);
+ $("themeToggle").addEventListener("click",toggleTheme);
  if(localStorage.getItem("rajkaj_auth")==="yes")$("passwordOverlay").style.display="none";
  $("passwordOpen").addEventListener("click",checkPassword);$("pwd").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkPassword()}});
  $("toUnicode").addEventListener("click",()=>{convert_to_unicode();updateCount();flash("Converted to Unicode")});
